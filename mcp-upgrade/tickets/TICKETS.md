@@ -95,6 +95,23 @@ Later, after composition. Each new tool goes in a new file of tool management, n
 
 ### Video composition and shared
 
+- [ ] **MCP-36 · Old MCP bugs from the tester report (2026-11-24).** In upstream code before our PR: not from us, later (user, 2026-11-24). Verdicts: `Benchmark/tester-report-2026-11-24/` (git-ignored).
+  - 3: a deeply nested JSON body blocks the server (oauth_compat reads and parses the body before auth; about 5 s on Python 3.12, minutes on 3.14). Fix: a size and depth limit.
+  - 7: the voice generator lists 1,257 real people and characters as voices ("Elon Musk" first and in the example); no consent text on the generator.
+  - 24: the upscale_image text replaces the API's price table with "25-200 credits".
+  - 56: every create tool says to read "the current parameter constraints"; nothing of that name exists.
+  - 60, 61: server instructions and workflow guides name estimate tools that do not exist and send local files to get_upload_urls.
+  - 71: delete tools return empty text; a failed fetch_*_download shows the signed URL in the error and the log.
+  - 90 (old part): every HTTP 401 says "Reconnect Magic Hour", also for a bad API key.
+  - 93: a wrong voice_name returns all 1,743 names (about 44 KB), with no hint to pass the id.
+  - 94: the two voice tools start with a raw "MCP guidance:" block.
+  - 105, 106, 145: protocol details (JSON-RPC code 0, raw pydantic text) and version metadata (0.1.1 against 0.1.0).
+  - 148: get_video_project on a GIF result gives a bare 404.
+  - 151: the cloner's missing-file error names the ChatGPT attachment picker for every host.
+- [ ] **MCP-37 · Magic Hour API issues from the tester report (2026-11-24).** Model or API behaviour that the server passes on unchanged: 39 bugs, for the API team. Not from us, later (user, 2026-11-24). List: `Benchmark/tester-report-2026-11-24/labels.json` (label UPSTREAM).
+- [ ] **MCP-38 · Cost warning (E003).** A separate PR after the stack (user, 2026-11-24). Warn when a plan costs more than a credit threshold. A switch turns it off for benchmark runs. Threshold: open.
+- [ ] **MCP-39 · Join timing with a kept sound.** A separate PR after the stack. In `join`, `apad` with `-shortest` lets a kept sound run up to 1.4 s past the picture, so the next clip starts late. The amount changes with machine load (W02: 60.5 s or 61.3 s from the same clips). Fix: uncommitted in `media_tools.py` (the end is set in frames).
+
 - [ ] **MCP-11 · Voice-over by the voice cloner.** Open only for the production push. Upstream approved (2026-11-11: `test_release_gates.py` reports approved after upstream #184). Default `cloner` (user, 2026-11-11). [PRD](../prd/video-composition/production.md).
   - Why: the video-model narration read A4's script 2 times in 8. The voice cloner read it exactly, for 17 credits (`Benchmark/voice.html`, 2026-11-08).
   - Block: upstream hides the voice tools on purpose. `openapi_policies.py` removes `/v1/ai-voice-cloner` always, and `/v1/ai-voice-generator` while `APPROVED_VOICE_NAMES` is empty (commit 2e6d659, #109). The user (2026-11-08): approval is pending on the other side.
