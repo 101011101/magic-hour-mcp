@@ -7,7 +7,9 @@ from pathlib import Path
 N = 17
 UPSTREAM_TESTS = 88
 TESTS = [94, 114, 127, 135, 142, 192, 260, 274, 279, 334, 409, 428, 465, 483, 493, 528, 529]
-TOOLS = [53, 53, 53, 53, 53, 53, 54, 54, 54, 58, 58, 66, 66, 71, 72, 72, 72]
+TOOLS = [53, 53, 53, 53, 53, 53, 54, 54, 54, 58, 58, 66, 66, 71, 72, 72, 72]   # on 39f6363 (53 tools)
+BASE_TOOLS = 53
+UPSTREAM_MAIN_TOOLS = 55
 
 PARTS = [
     dict(slug="media-video", title="ffmpeg file work on video",
@@ -189,9 +191,11 @@ def body(k, nums, upstream=False):
     ref = lambda j: f"#{nums[str(j)]}" if nums.get(str(j)) else f"`{branch(j)}`"
     base = "`main`" if k == 1 else ref(k - 1)
     new_tests = TESTS[k - 1] - (TESTS[k - 2] if k > 1 else UPSTREAM_TESTS)
-    tools = TOOLS[k - 1] - (TOOLS[k - 2] if k > 1 else 53)
-    tool_line = f"The server starts. Tools: {TOOLS[k - 2] if k > 1 else 53} → {TOOLS[k - 1]}." if tools or k in (16,) else f"The server starts. Tools: {TOOLS[k - 1]} (no change)."
-    if k == 16: tool_line = "The server starts. Tools: 72 (`plan_conversation` in, `plan_request` out by default)."
+    shift = UPSTREAM_MAIN_TOOLS - BASE_TOOLS if upstream else 0   # upstream main 7f7edfb has 55 tools (credit checkout, #230-#234)
+    T = [n + shift for n in TOOLS]
+    tools = T[k - 1] - (T[k - 2] if k > 1 else BASE_TOOLS + shift)
+    tool_line = f"The server starts. Tools: {T[k - 2] if k > 1 else BASE_TOOLS + shift} → {T[k - 1]}." if tools or k in (16,) else f"The server starts. Tools: {T[k - 1]} (no change)."
+    if k == 16: tool_line = f"The server starts. Tools: {T[15]} (`plan_conversation` in, `plan_request` out by default)."
     if upstream:
         base = "`main`" if k == 1 else f"`main`, after Part {k - 1} is merged"
     lines = [f"Part {k} of {N} of the video production stack. Base: {base}. Merge the parts in order.", ""]
