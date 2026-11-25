@@ -1,3 +1,4 @@
+# Order (user, 2026-11-25): video production, then media tools, then the conversation front, then the optional gates last.
 PRS = [
     ("media-video", "media tools: ffmpeg, frames, join, trim and reframe"),
     ("media-sound", "media tools: speech timing and the sound mix"),
@@ -6,7 +7,6 @@ PRS = [
     ("story-split", "video production: story check, clip split and references"),
     ("story-plan", "video production: prompts, the plan and the sound plan"),
     ("plan-request", "plan_request: check the host's parameter sheet"),
-    ("gates", "plan gates (off by default)"),
     ("story-advice", "video production: advice and questions before any credits"),
     ("production-tools", "production tools: plan, clips, sound and the join"),
     ("production-cases", "production tests from live runs"),
@@ -14,8 +14,9 @@ PRS = [
     ("tool-notes", "tool notes and question sheets for the seven families"),
     ("media-edit-tools", "media edit tools: sound on video, colours, side by side, logo, card clip"),
     ("head-swap", "head swap for several people in one photo"),
-    ("conversation-front", "plan_conversation: one front for every media request"),
     ("host-guidance", "host guidance in the API tool descriptions"),
+    ("conversation-front", "plan_conversation: one front for every media request"),
+    ("gates", "plan gates (off by default)"),
 ]
 K = {slug: i + 1 for i, (slug, _) in enumerate(PRS)}
 M = "mcp_magichour/"
@@ -92,9 +93,11 @@ units(M + "video_production.py", K["story-plan"], """ImportFrom@63 ImportFrom@64
     compose_prompt plan NARRATION_WORDS_PER_SECOND SPOKEN_WORDS_PER_SECOND SPOKEN_QUIET_SECONDS VOICE_WORDS_PER_SECOND
     Assign@706 plan_sound checklist rounds ENTERS _last_frame_people check_plan COLOUR_NAMES colour_name _letters check_outputs""")
 units(M + "video_production.py", K["story-advice"], """HEX NAMED_HEX SOCIAL LATE_MUSIC SILENT NUMBER_WORDS Assign@900
-    TIMED_ACTION FRAMING beat_framing beat_actions advise questions _held_after_reveal held_merges _beat_pictures
+    TIMED_ACTION FRAMING beat_framing beat_actions NOTES advise questions _held_after_reveal held_merges _beat_pictures
     apply_answers _renumber""")
 units("tests/test_video_production.py", K["story-plan"], "SoundPlanTests PlanTests OutputCheckTests")
+# The film advice's two helpers (moved out of the gates so the gates can go last): what the user's words name
+units(M + "plan_request.py", K["story-advice"], "QUOTED SOUND LENGTH brief_items")
 units("tests/test_kept_files.py", K["production-tools"], "OwnerCheckTests")
 units(M + "tool_media.py", K["head-swap"], """HEAD_SWAP_WAIT_SECONDS _diff_score locate_face cut_box PAD padded unpadded
     _oval _own put_head_back _image_url _face_crop _detected_faces _head_ref MIN_FACE _who""")
