@@ -20,8 +20,8 @@ for k in $(seq 1 $N); do
   python3 $D/stack2.py $D/spec.py $W/final $W/up $W/wt $k
   git add -A mcp_magichour tests pyproject.toml README.md .env.example
   trailers="Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
-  # William Lin (GitHub williamlin123) wrote most of these two parts (git blame, 2026-11-24: 74% and 86%)
-  case $slug in tool-notes|media-edit-tools) trailers+=$'\n'"Co-authored-by: William Lin <225627900+williamlin123@users.noreply.github.com>";; esac
+  # William Lin (GitHub williamlin123) is co-author of Parts 13-16 (user, 2026-11-25): git blame 70%, 79%, 3%; Part 16 is built on his question sheets
+  case $slug in tool-notes|media-edit-tools|head-swap|conversation-front) trailers+=$'\n'"Co-authored-by: William Lin <225627900+williamlin123@users.noreply.github.com>";; esac
   trailers+=$'\n'"Claude-Session: https://claude.ai/code/session_01VQvpuQcDLfCt5kCFrdCjM2"
   git commit -q -m "feat: $title" -m "Part $k of $N of the video production stack." -m "$trailers"
   echo "$nn $slug $(git diff --shortstat HEAD~1 HEAD)"
