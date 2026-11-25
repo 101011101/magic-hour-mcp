@@ -19,7 +19,11 @@ for k in $(seq 1 $N); do
   git checkout -q -b pr/$nn-$slug
   python3 $D/stack2.py $D/spec.py $W/final $W/up $W/wt $k
   git add -A mcp_magichour tests pyproject.toml README.md .env.example
-  git commit -q -m "feat: $title" -m "Part $k of $N of the video production stack." -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+  trailers="Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+  # William Lin (GitHub williamlin123) wrote most of these two parts (git blame, 2026-11-24: 74% and 86%)
+  case $slug in tool-notes|media-edit-tools) trailers+=$'\n'"Co-authored-by: William Lin <225627900+williamlin123@users.noreply.github.com>";; esac
+  trailers+=$'\n'"Claude-Session: https://claude.ai/code/session_01VQvpuQcDLfCt5kCFrdCjM2"
+  git commit -q -m "feat: $title" -m "Part $k of $N of the video production stack." -m "$trailers"
   echo "$nn $slug $(git diff --shortstat HEAD~1 HEAD)"
 done
 echo "last branch vs head (empty = same):"; git -C $R diff --stat HEAD pr/$nn-$slug -- mcp_magichour tests pyproject.toml README.md .env.example ':!tests/test_checklist_grade.py' | tail -2
