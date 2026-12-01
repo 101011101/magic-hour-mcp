@@ -150,6 +150,13 @@ def _picture_seconds(video: Path) -> float:
     return int(h) * 3600 + int(m) * 60 + float(sec)
 
 
+def _frames_at_24(video: Path) -> int:
+    """How many frames a video's picture has after fps=24 (the join's frame grid), read by decoding it; 0 when unread."""
+    report = _ffmpeg(["-i", str(video), "-map", "0:v:0", "-vf", "fps=24", "-f", "null", "-"], capture=True)
+    found = re.findall(r"frame=\s*(\d+)", report)
+    return int(found[-1]) if found else 0
+
+
 def last_frame(video: Path, out: Path) -> Path:
     out.unlink(missing_ok=True)
     try:
@@ -232,11 +239,18 @@ def join(files: list[Path], out: Path, audio: bool | list[bool] = True, seconds:
         part = out.with_name(f"{out.stem}-part{i}.mp4")
         info = infos[i]
         silent = ["-i", str(file), "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-map", "0:v:0", "-map", "1:a:0", "-shortest"]
-        # a kept sound is padded with silence and ends with the picture: a sound that stopped early left a gap at the
-        # joint, and a later re-encode closed it and moved the next clip's sound early
-        kept = ["-i", str(file), "-af", "apad", "-shortest"]
-        sound = kept if keep[i] and info["audio"] else silent
         cut = ["-t", f"{seconds[i]:.3f}"] if seconds[i] and info["seconds"] > seconds[i] + 0.05 else []
+        sound = silent
+        if keep[i] and info["audio"]:
+            # a kept sound is padded with silence and cut where the picture ends. A sound that stopped early left a gap at
+            # the joint, and a later re-encode closed it and moved the next clip's sound early. A sound that ran on started
+            # the next picture late (the concat starts a part after its longer track). The end is set in frames: with an
+            # endless apad, -shortest let the sound run up to 1.4 s past the picture on some ffmpeg builds.
+            frames = _frames_at_24(file) or round(info["seconds"] * 24)
+            if cut:   # -t keeps the frames that start before the cut
+                frames = min(frames, math.ceil(seconds[i] * 24 - 1e-6))
+            end = frames / 24
+            sound = ["-i", str(file), "-af", f"apad=whole_dur={end:.4f},atrim=end={end:.4f}"]
         graph, _ = frame_filter(info["width"], info["height"], width, height)
         _ffmpeg([*sound, *cut, "-vf", f"{graph},fps=24,format=yuv420p",
                  "-c:v", "libx264", "-crf", "18", "-c:a", "aac", "-ar", "48000", "-ac", "2", str(part)])
